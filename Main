@@ -1,0 +1,110 @@
+<#using { /Fortnite.com/Devices }
+using { /Verse.org/Simulation }
+using { /UnrealEngine.com/Temporary/Diagnostics }
+
+multi_tracker_manager := class(creative_device):
+    @editable
+    Triggers : []trigger_device = array{}
+    @editable
+    Trackers : []tracker_device = array{}
+    @editable
+    Switchs : []switch_device = array{}
+    MaxTrackersPerPlayer : int = 2
+
+    # プレイヤーごとのトラッカー管理
+    var PlayerTrackers : [agent][]int = map{}
+
+    OnBegin<override>()<suspends> : void =
+        if (Triggers.Length > 0):
+            if(Triggers[0].TriggeredEvent.Subscribe(HandleTrigger0)):
+        if (Triggers.Length > 1):
+            if(Triggers[1].TriggeredEvent.Subscribe(HandleTrigger1)):
+        if (Triggers.Length > 2):
+            if(Triggers[2].TriggeredEvent.Subscribe(HandleTrigger2)):
+        if (Triggers.Length > 3):
+            if(Triggers[3].TriggeredEvent.Subscribe(HandleTrigger3)):
+        if (Triggers.Length > 4):
+            if(Triggers[4].TriggeredEvent.Subscribe(HandleTrigger4)):
+        if (Triggers.Length > 5):
+            if(Triggers[5].TriggeredEvent.Subscribe(HandleTrigger5)):
+        if (Triggers.Length > 6):
+            if(Triggers[6].TriggeredEvent.Subscribe(HandleTrigger6)):
+        if (Triggers.Length > 7):
+            if(Triggers[7].TriggeredEvent.Subscribe(HandleTrigger7)):
+
+    HandleTrigger0(Agent:?agent):void =
+        if (Player := Agent?):
+            ProcessTrigger(Player, 0)
+    HandleTrigger1(Agent:?agent):void =
+        if (Player := Agent?):
+            ProcessTrigger(Player, 1)
+    HandleTrigger2(Agent:?agent):void =
+        if (Player := Agent?):
+            ProcessTrigger(Player, 2)
+    HandleTrigger3(Agent:?agent):void =
+        if (Player := Agent?):
+            ProcessTrigger(Player, 3)
+    HandleTrigger4(Agent:?agent):void =
+        if (Player := Agent?):
+            ProcessTrigger(Player, 4)
+    HandleTrigger5(Agent:?agent):void =
+        if (Player := Agent?):
+            ProcessTrigger(Player, 5)
+    HandleTrigger6(Agent:?agent):void =
+        if (Player := Agent?):
+            ProcessTrigger(Player, 6)
+    HandleTrigger7(Agent:?agent):void =
+        if (Player := Agent?):
+            ProcessTrigger(Player, 7)
+            
+    ProcessTrigger(Player : agent, TriggerIndex : int) : void =
+        # 現在のプレイヤーのトラッカー状態を確認
+        var CurrentTrackers : []int = array{}
+        if (ExistingTrackers := PlayerTrackers[Player]):
+            set CurrentTrackers = ExistingTrackers
+
+        # 既にこのトリガーがオンになっているかチェック
+        var IsCurrentlyOn : logic = false
+        var TrackerPosition : int = -1
+        for (I := 0..CurrentTrackers.Length - 1):
+            if (TrackerIndex := CurrentTrackers[I]):
+                if (TrackerIndex = TriggerIndex):
+                    set IsCurrentlyOn = true
+                    set TrackerPosition = I
+
+        if (IsCurrentlyOn?):
+            # 既にオンの場合はオフにする
+            if (Tracker := Trackers[TriggerIndex]):
+                Tracker.Remove(Player)
+            if (Switch := Switchs[TriggerIndex]):
+                Switch.TurnOff(Player)
+            
+            # トラッカーリストから削除（インデックス位置で削除）
+            if (TrackerPosition >= 0):
+                if (NewTrackers := CurrentTrackers.RemoveElement[TrackerPosition]):
+                    set CurrentTrackers = NewTrackers
+                    if (set PlayerTrackers[Player] = CurrentTrackers):
+                        Print("Tracker removed for player")
+        else:
+            # オフの場合はオンにする
+            AddTracker(Player, TriggerIndex)
+
+    AddTracker(Player : agent, NewIndex : int) : void =
+        # 新しい配列を作成してコピー
+        var CurrentTrackers : []int = array{}
+        if (ExistingTrackers := PlayerTrackers[Player]):
+            set CurrentTrackers = ExistingTrackers
+
+        if (CurrentTrackers.Length >= MaxTrackersPerPlayer):
+            if (OldestIndex := CurrentTrackers[0], OldestTracker := Trackers[OldestIndex], OldestSwitch := Switchs[OldestIndex]):
+                OldestTracker.Remove(Player)
+                OldestSwitch.TurnOff(Player)
+                if (NewTrackers := CurrentTrackers.RemoveElement[0]):
+                    set CurrentTrackers = NewTrackers
+
+        if (NewTracker := Trackers[NewIndex], NewSwitch := Switchs[NewIndex]):
+            NewTracker.Assign(Player)
+            NewSwitch.TurnOn(Player)
+            set CurrentTrackers = CurrentTrackers + array{NewIndex}
+            if (set PlayerTrackers[Player] = CurrentTrackers):
+                Print("Tracker added for player")#>
